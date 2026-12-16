@@ -16,3 +16,6 @@ source/*
 dist/
 build/
 *.egg-info/
+
+# Verbatim journal index: machine-local transcript paths, not portable
+/agent-context/journal-verbatim/
