@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import unittest
 
-from transcriber_mvp.openai_backend import (
+from sourcescribe.openai_backend import (
     TranscriptionConfig,
     _parse_speaker_labels,
     _response_to_text,

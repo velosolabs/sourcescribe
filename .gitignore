@@ -13,3 +13,6 @@ source/*
 !source/.gitkeep
 .idea
 .idea/*
+dist/
+build/
+*.egg-info/

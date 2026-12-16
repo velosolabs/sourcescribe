@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
 
-from transcriber_mvp.openai_backend import (
+from sourcescribe.openai_backend import (
     DEFAULT_CHUNK_SECONDS,
     DEFAULT_LOCAL_MODEL,
     DEFAULT_MAX_UPLOAD_BYTES,
@@ -17,7 +17,9 @@ from transcriber_mvp.openai_backend import (
     TranscriptionPayload,
     transcribe_media,
 )
-from transcriber_mvp.local_backend import transcribe_media_local
+from sourcescribe.local_backend import transcribe_media_local
+from sourcescribe.outputs import entries_from_raw, write_srt, write_pdf
+from sourcescribe.player import write_player
 
 
 SUPPORTED_EXTENSIONS = {
@@ -161,6 +163,21 @@ def _run_one(
         payload = transcriber(media_path, output_dir, transcription_config)
         _write_text(output_dir / "transcript.txt", payload.text)
         _write_json(output_dir / "transcript.json", payload.raw)
+
+        entries = entries_from_raw(payload.raw)
+        if entries:
+            write_srt(entries, output_dir / "transcript.srt")
+            write_player(
+                entries,
+                output_dir / "player.html",
+                audio_filename=media_path.name,
+                title=media_path.stem.replace("-", " ").replace("_", " ").title(),
+            )
+            write_pdf(
+                entries,
+                output_dir / "transcript.pdf",
+                title=media_path.stem.replace("-", " ").replace("_", " ").title(),
+            )
 
         should_move = _is_under(media_path, source_dir) and not _is_under(
             media_path, completed_dir

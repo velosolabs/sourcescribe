@@ -4,15 +4,15 @@ import argparse
 import os
 from pathlib import Path
 
-from transcriber_mvp.ai_help import (
+from sourcescribe.ai_help import (
     DEFAULT_AI_HELP_CHUNK_CHARS,
     DEFAULT_AI_HELP_MODEL,
     AIHelpConfig,
     run_ai_help_for_path,
 )
-from transcriber_mvp.env import env_bool, env_float, load_env_file
-from transcriber_mvp.progress import BLUE, BOLD, GREEN, RED, YELLOW, color
-from transcriber_mvp.workflow import (
+from sourcescribe.env import env_bool, env_float, load_env_file
+from sourcescribe.progress import BLUE, BOLD, GREEN, RED, YELLOW, color
+from sourcescribe.workflow import (
     DEFAULT_CHUNK_SECONDS,
     DEFAULT_LOCAL_MODEL,
     DEFAULT_MAX_UPLOAD_BYTES,

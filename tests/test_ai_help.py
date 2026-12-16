@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from transcriber_mvp.ai_help import _create_response, _resolve_transcript_path, split_text
+from sourcescribe.ai_help import _create_response, _resolve_transcript_path, split_text
 
 
 class AIHelpTests(unittest.TestCase):

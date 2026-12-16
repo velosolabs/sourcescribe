@@ -1,2 +1,0 @@
-"""MVP media transcription workflow."""
-

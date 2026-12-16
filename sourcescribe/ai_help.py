@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from transcriber_mvp.progress import print_progress
+from sourcescribe.progress import print_progress
 
 
 DEFAULT_AI_HELP_MODEL = "auto"

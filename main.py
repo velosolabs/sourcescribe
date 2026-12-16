@@ -1,4 +1,4 @@
-from transcriber_mvp.cli import main
+from sourcescribe.cli import main
 
 
 if __name__ == "__main__":

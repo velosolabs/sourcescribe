@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import unittest
 
-from transcriber_mvp.progress import _parse_tqdm_line
+from sourcescribe.progress import _parse_tqdm_line
 
 
 class ProgressTests(unittest.TestCase):

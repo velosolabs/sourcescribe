@@ -27,11 +27,15 @@ changes.
 - [x] Add manual speaker label mapping and known-speaker reference options.
 - [x] Document that AI is optional and `--ai` enables high-quality AI mode.
 - [x] Add MIT license and author details.
+- [x] Rename package from `transcriber_mvp` to `sourcescribe`.
+- [x] Add `pyproject.toml` with metadata, dependencies, and `sourcescribe` console script entrypoint.
+- [x] Keep `main.py` as a compatibility wrapper.
+- [x] Add SRT subtitle output generated automatically after transcription.
+- [x] Add self-contained HTML player with synced audio, search, speed control, and light/dark themes.
+- [x] Add optional PDF transcript output (requires `fpdf2`, skipped silently if not installed).
 
 ## Next
 
-- [ ] Stabilize the project as an importable Python package with a documented public API.
-- [ ] Add `pyproject.toml` package metadata and expose a console script entrypoint such as `sourcescribe`.
 - [ ] Review the first transcript quality and decide whether `turbo` is good enough.
 - [ ] Decide whether OpenAI should be used for high-quality final transcripts.
 - [ ] Run AI-help on the first completed transcript and review the artifacts.
@@ -44,7 +48,6 @@ changes.
 ## Backlog
 
 - [ ] Add optional Markdown transcript output.
-- [ ] Add optional SRT/VTT subtitle output from local Whisper.
 - [ ] Add richer metadata in `report.json`, including duration and backend runtime.
 - [ ] Add a dry-run mode that shows which files would be processed.
 - [ ] Add support for processing nested source folders.
@@ -52,19 +55,19 @@ changes.
 - [ ] Add better local model setup options: `tiny`, `base`, `small`, `medium`, `turbo`.
 - [ ] Add CI checks for tests and linting after the repo is published.
 
-## Package Stabilization
+## Package Stabilisation
 
 The project should work in two modes:
 
 1. As a standalone CLI tool for local use.
 2. As an importable Python package that other projects can call safely.
 
-- [ ] Rename or alias the package to a stable distribution name, such as `sourcescribe`.
-- [ ] Add `pyproject.toml` with project metadata, dependencies, Python version support, license, authors, and console scripts.
-- [ ] Keep `main.py` as a compatibility wrapper, but make the packaged CLI entrypoint the primary command.
-- [ ] Define a small public API in `transcriber_mvp/__init__.py` or a renamed package module.
+- [x] Rename or alias the package to a stable distribution name: `sourcescribe`.
+- [x] Add `pyproject.toml` with project metadata, dependencies, Python version support, license, authors, and console scripts.
+- [x] Keep `main.py` as a compatibility wrapper, but make the packaged CLI entrypoint the primary command.
+- [ ] Define a small public API in `sourcescribe/__init__.py`.
 - [ ] Document public functions for running one job, running many jobs, running AI-help, and reading generated artifacts.
-- [ ] Add stable dataclasses or typed result objects for job configuration, progress updates, job results, and artifact paths.
+- [x] Add stable dataclasses or typed result objects for job configuration, progress updates, job results, and artifact paths.
 - [ ] Add a progress callback interface so external apps can receive structured progress instead of scraping terminal output.
 - [ ] Separate terminal printing from core workflow logic so imports do not produce unwanted console output.
 - [ ] Add package-level exceptions for expected failures, such as missing media, unsupported format, missing backend dependency, OpenAI quota failure, and transcription failure.

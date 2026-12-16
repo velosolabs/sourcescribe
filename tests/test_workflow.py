@@ -6,8 +6,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from transcriber_mvp.openai_backend import TranscriptionConfig, TranscriptionPayload
-from transcriber_mvp.workflow import JobConfig, run_jobs
+from sourcescribe.openai_backend import TranscriptionConfig, TranscriptionPayload
+from sourcescribe.workflow import JobConfig, run_jobs
 
 
 def fake_transcriber(
@@ -93,7 +93,7 @@ class WorkflowTests(unittest.TestCase):
             media = source_dir / "meeting.m4a"
             media.write_bytes(b"audio")
 
-            with patch("transcriber_mvp.workflow.transcribe_media_local") as transcriber:
+            with patch("sourcescribe.workflow.transcribe_media_local") as transcriber:
                 transcriber.return_value = TranscriptionPayload(
                     text="Local transcript",
                     raw={"backend": "local"},
@@ -112,7 +112,7 @@ class WorkflowTests(unittest.TestCase):
             media = source_dir / "meeting.m4a"
             media.write_bytes(b"audio")
 
-            with patch("transcriber_mvp.workflow.transcribe_media") as transcriber:
+            with patch("sourcescribe.workflow.transcribe_media") as transcriber:
                 transcriber.return_value = TranscriptionPayload(
                     text="OpenAI transcript",
                     raw={"backend": "openai"},

@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from transcriber_mvp.progress import print_progress
+from sourcescribe.progress import print_progress
 
 
 DEFAULT_MODEL = "gpt-4o-transcribe"

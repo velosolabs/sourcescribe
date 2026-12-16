@@ -164,7 +164,10 @@ transcript. The OpenAI key must have available API quota/billing for this step.
   the completed directory receives the transcript plus a `report.json` record.
 - If transcription fails, a `report.json` failure record is still written and the
   original file is not moved.
-
+python main.py "source/Weekly QUT Meeting 9 of June Meeting.m4a" \
+  --no-ai \
+  --language en \
+  --local-model large-v3
 Artifacts:
 
 - `transcript.txt` - human-readable transcript
@@ -185,3 +188,7 @@ Pedro Veloso <pedro@veloso.dev>
 
 SourceScribe is free software released under the MIT License. It is provided
 without warranties. See [LICENSE](LICENSE).
+
+
+### My go go command:
+python main.py "source/Rq1 First Feedback.m4a" --source-dir source --language en --local-model large-v3

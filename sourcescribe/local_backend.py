@@ -6,12 +6,12 @@ import shutil
 import sys
 from pathlib import Path
 
-from transcriber_mvp.openai_backend import (
+from sourcescribe.openai_backend import (
     DEFAULT_LOCAL_MODEL,
     TranscriptionConfig,
     TranscriptionPayload,
 )
-from transcriber_mvp.progress import run_with_tqdm_progress
+from sourcescribe.progress import run_with_tqdm_progress
 
 
 def transcribe_media_local(
