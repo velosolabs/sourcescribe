@@ -1,13 +1,66 @@
 from __future__ import annotations
 
+import json
 import os
 import re
 import subprocess
 import sys
 import time
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import TextIO
+from typing import Any, Callable, TextIO
+
+
+@dataclass(frozen=True)
+class ProgressEvent:
+    stage: str
+    current: int
+    total: int
+    percent: int
+    elapsed_seconds: float
+    eta_seconds: float | None
+    message: str
+    detail: dict[str, Any] | None = None
+
+    def to_json(self) -> str:
+        return json.dumps(asdict(self), default=str)
+
+
+ProgressCallback = Callable[[ProgressEvent], None] | None
+
+_callback: ProgressCallback = None
+
+
+def set_progress_callback(cb: ProgressCallback) -> None:
+    global _callback
+    _callback = cb
+
+
+def emit_progress(
+    stage: str,
+    current: int,
+    total: int,
+    started_at: float,
+    message: str = "",
+    detail: dict[str, Any] | None = None,
+) -> None:
+    elapsed = max(0.0, time.monotonic() - started_at)
+    pct = int(min(1.0, current / max(1, total)) * 100)
+    eta = None
+    if current > 0:
+        eta = round((elapsed / current) * max(0, total - current), 1)
+    event = ProgressEvent(
+        stage=stage,
+        current=current,
+        total=total,
+        percent=pct,
+        elapsed_seconds=round(elapsed, 1),
+        eta_seconds=eta,
+        message=message,
+        detail=detail,
+    )
+    if _callback:
+        _callback(event)
 
 
 GREEN = "\033[32m"

@@ -140,7 +140,7 @@ audio.addEventListener("timeupdate",function(){
  }
  var rows=tbody.children;
  if(playingRow!==null&&playingRow<rows.length)rows[playingRow].classList.remove("playing");
- if(best!==null&&best<rows.length){rows[best].classList.add("playing");playingRow=best}
+ if(best!==null&&best<rows.length){rows[best].classList.add("playing");playingRow=best;if(!audio.paused){var rect=rows[best].getBoundingClientRect();if(rect.bottom>window.innerHeight||rect.top<0){rows[best].scrollIntoView({behavior:"smooth",block:"center"})}}}
 });
 
 rate.addEventListener("change",function(){audio.playbackRate=parseFloat(rate.value)||1});
