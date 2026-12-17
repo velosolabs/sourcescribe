@@ -164,18 +164,21 @@ transcript. The OpenAI key must have available API quota/billing for this step.
   the completed directory receives the transcript plus a `report.json` record.
 - If transcription fails, a `report.json` failure record is still written and the
   original file is not moved.
-python main.py "source/Weekly QUT Meeting 9 of June Meeting.m4a" \
-  --no-ai \
-  --language en \
-  --local-model large-v3
 Artifacts:
 
 - `transcript.txt` - human-readable transcript
-- `transcript.json` - raw model response details
+- `transcript.json` - raw model response with timing data and metadata
+- `transcript.srt` - SRT subtitle file with speaker labels (when diarised)
+- `player.html` - self-contained HTML player with synced audio, search, speed control, and light/dark themes
+- `transcript.pdf` - PDF transcript with timestamps and speaker labels (requires `fpdf2`)
 - `report.json` - source location, model, status, movement decision, and errors
 - `ai_help/transcript_ai_cleaned.md` - OpenAI-cleaned transcript when requested
 - `ai_help/meeting_summary.md` - OpenAI-generated meeting summary when requested
 - `ai_help/action_items.md` - OpenAI-extracted action items when requested
+
+The HTML player is a fully self-contained browser page. Place it beside the
+original audio file and open it to get click-to-play on every line, real-time
+highlight during playback, full-text search, and a print-friendly layout.
 
 Supported input extensions: `flac`, `m4a`, `mp3`, `mp4`, `mpeg`, `mpga`, `ogg`,
 `wav`, and `webm`.
@@ -188,7 +191,3 @@ Pedro Veloso <pedro@veloso.dev>
 
 SourceScribe is free software released under the MIT License. It is provided
 without warranties. See [LICENSE](LICENSE).
-
-
-### My go go command:
-python main.py "source/Rq1 First Feedback.m4a" --source-dir source --language en --local-model large-v3
