@@ -37,8 +37,8 @@ pdf = ["fpdf2>=2.8.0"]
 sourcescribe = "sourcescribe.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/s2925534/sourcescribe"
-Repository = "https://github.com/s2925534/sourcescribe"
+Homepage = "https://github.com/velosolabs/sourcescribe"
+Repository = "https://github.com/velosolabs/sourcescribe"
 
 [tool.setuptools.packages.find]
 include = ["sourcescribe*"]
