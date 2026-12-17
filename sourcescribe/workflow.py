@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import re
 import shutil
+import time
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -10,9 +11,12 @@ from typing import Callable
 
 from sourcescribe.openai_backend import (
     DEFAULT_CHUNK_SECONDS,
+    DEFAULT_DIARIZATION_MODEL,
     DEFAULT_LOCAL_MODEL,
     DEFAULT_MAX_UPLOAD_BYTES,
     DEFAULT_MODEL,
+    DEFAULT_QUALITY,
+    QUALITY_PRESETS,
     TranscriptionConfig,
     TranscriptionPayload,
     transcribe_media,
@@ -20,6 +24,7 @@ from sourcescribe.openai_backend import (
 from sourcescribe.local_backend import transcribe_media_local
 from sourcescribe.outputs import entries_from_raw, write_srt, write_pdf
 from sourcescribe.player import write_player
+from sourcescribe.progress import emit_progress
 
 
 SUPPORTED_EXTENSIONS = {
@@ -46,6 +51,9 @@ class JobConfig:
     language: str | None = None
     prompt: str | None = None
     diarize: bool = False
+    diarize_model: str = DEFAULT_DIARIZATION_MODEL
+    enhance: bool = False
+    quality: str = DEFAULT_QUALITY
     speaker_labels: str | None = None
     known_speakers: tuple[str, ...] = ()
     max_upload_bytes: int = DEFAULT_MAX_UPLOAD_BYTES
@@ -155,29 +163,39 @@ def _run_one(
             language=config.language,
             prompt=config.prompt,
             diarize=config.diarize,
+            diarize_model=config.diarize_model,
+            enhance=config.enhance,
+            quality=config.quality,
             speaker_labels=config.speaker_labels,
             known_speakers=config.known_speakers,
             max_upload_bytes=config.max_upload_bytes,
             chunk_seconds=config.chunk_seconds,
         )
         payload = transcriber(media_path, output_dir, transcription_config)
+
+        output_started = time.monotonic()
+        emit_progress("output", 0, 4, output_started, "Writing transcript text")
         _write_text(output_dir / "transcript.txt", payload.text)
         _write_json(output_dir / "transcript.json", payload.raw)
+        emit_progress("output", 1, 4, output_started, "Generating SRT subtitles")
 
         entries = entries_from_raw(payload.raw)
         if entries:
             write_srt(entries, output_dir / "transcript.srt")
+            emit_progress("output", 2, 4, output_started, "Building interactive player")
             write_player(
                 entries,
                 output_dir / "player.html",
                 audio_filename=media_path.name,
                 title=media_path.stem.replace("-", " ").replace("_", " ").title(),
             )
+            emit_progress("output", 3, 4, output_started, "Generating PDF transcript")
             write_pdf(
                 entries,
                 output_dir / "transcript.pdf",
                 title=media_path.stem.replace("-", " ").replace("_", " ").title(),
             )
+            emit_progress("output", 4, 4, output_started, "All outputs generated")
 
         should_move = _is_under(media_path, source_dir) and not _is_under(
             media_path, completed_dir

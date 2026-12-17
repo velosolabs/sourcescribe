@@ -14,9 +14,12 @@ from sourcescribe.env import env_bool, env_float, load_env_file
 from sourcescribe.progress import BLUE, BOLD, GREEN, RED, YELLOW, color
 from sourcescribe.workflow import (
     DEFAULT_CHUNK_SECONDS,
+    DEFAULT_DIARIZATION_MODEL,
     DEFAULT_LOCAL_MODEL,
     DEFAULT_MAX_UPLOAD_BYTES,
     DEFAULT_MODEL,
+    DEFAULT_QUALITY,
+    QUALITY_PRESETS,
     JobConfig,
     run_jobs,
 )
@@ -84,10 +87,27 @@ def build_parser() -> argparse.ArgumentParser:
         help="Optional context prompt to improve names, acronyms, and punctuation.",
     )
     parser.add_argument(
+        "--quality",
+        choices=list(QUALITY_PRESETS.keys()),
+        default=os.getenv("TRANSCRIBER_QUALITY", DEFAULT_QUALITY),
+        help="Audio quality for chunking and processing: low (32k), medium (96k), high (128k), max (256k).",
+    )
+    parser.add_argument(
+        "--enhance",
+        action="store_true",
+        default=env_bool("TRANSCRIBER_ENHANCE", False),
+        help="Preprocess audio: denoise, filter, and normalise loudness before transcription.",
+    )
+    parser.add_argument(
         "--diarize",
         action="store_true",
         default=env_bool("TRANSCRIBER_DIARIZE", False),
         help="Use OpenAI speaker diarization. Requires --ai.",
+    )
+    parser.add_argument(
+        "--diarize-model",
+        default=os.getenv("TRANSCRIBER_DIARIZE_MODEL", DEFAULT_DIARIZATION_MODEL),
+        help="OpenAI model to use for diarization. Defaults to gpt-4o-transcribe-diarize.",
     )
     parser.add_argument(
         "--speaker-labels",
@@ -176,6 +196,9 @@ def main(argv: list[str] | None = None) -> int:
         language=args.language,
         prompt=args.prompt,
         diarize=args.diarize,
+        diarize_model=args.diarize_model,
+        enhance=args.enhance,
+        quality=args.quality,
         speaker_labels=args.speaker_labels,
         known_speakers=tuple(args.known_speaker),
         chunk_seconds=max(60, int(args.chunk_minutes * 60)),

@@ -56,19 +56,27 @@ def _entries_from_segments(segments: list[dict[str, Any]]) -> list[TranscriptEnt
 def _entries_from_openai(raw: dict[str, Any]) -> list[TranscriptEntry]:
     entries: list[TranscriptEntry] = []
     speaker_labels = raw.get("speaker_label_map", {}) or {}
+    time_offset = 0.0
 
     for chunk in raw.get("chunks", []):
         response = chunk.get("response", {})
         segments = response.get("segments")
         if isinstance(segments, list):
             for seg in segments:
-                start = _to_float(seg.get("start", 0))
-                end = _to_float(seg.get("end", start))
+                raw_start = _to_float(seg.get("start", 0))
+                raw_end = _to_float(seg.get("end", raw_start))
+                start = raw_start + time_offset
+                end = raw_end + time_offset
                 text = str(seg.get("text", "")).strip()
                 speaker_raw = seg.get("speaker")
                 speaker = _resolve_speaker(speaker_raw, speaker_labels) if speaker_raw else None
                 if text:
                     entries.append(TranscriptEntry(start=start, end=end, text=text, speaker=speaker))
+            chunk_duration = _to_float(response.get("duration", 0))
+            if chunk_duration > 0:
+                time_offset += chunk_duration
+            elif segments:
+                time_offset += _to_float(segments[-1].get("end", 0))
 
     return entries
 
